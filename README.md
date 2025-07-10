@@ -1,5 +1,7 @@
 # ap_starterpack
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/H2H51HUE4X)
+
 ## ▶️ Main Features
 
 - **Comprehensive Starter Pack:** New players can claim a one-time package containing cash, bank money, essential items, a personal vehicle, and a driver's license.
