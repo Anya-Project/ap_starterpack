@@ -74,34 +74,36 @@ end)
 
 local function GetRandomItemsFromPool(pool, amount)
     local rewards = {}
-    local weightedPool = {}
-    local totalWeight = 0
-
+    -- Create a mutable copy of the pool to avoid modifying the original config table
+    local mutablePool = {}
     for _, item in ipairs(pool) do
+        table.insert(mutablePool, { name = item.name, amount = item.amount, chance = item.chance })
+    end
+
+    local totalWeight = 0
+    for _, item in ipairs(mutablePool) do
         totalWeight = totalWeight + item.chance
-        table.insert(weightedPool, { item = item, weight = totalWeight })
     end
 
     for i = 1, amount do
-        if #weightedPool == 0 then break end
+        if #mutablePool == 0 then break end
 
         local randomWeight = math.random() * totalWeight
+        local cumulativeWeight = 0
         local chosenIndex
-        for index, data in ipairs(weightedPool) do
-            if randomWeight <= data.weight then
+
+        for index, item in ipairs(mutablePool) do
+            cumulativeWeight = cumulativeWeight + item.chance
+            if randomWeight <= cumulativeWeight then
                 chosenIndex = index
                 break
             end
         end
 
         if chosenIndex then
-            local chosenItem = table.remove(weightedPool, chosenIndex).item
+            local chosenItem = table.remove(mutablePool, chosenIndex)
             table.insert(rewards, chosenItem)
-            
             totalWeight = totalWeight - chosenItem.chance
-            for j = chosenIndex, #weightedPool do
-                weightedPool[j].weight = weightedPool[j].weight - chosenItem.chance
-            end
         end
     end
     return rewards
