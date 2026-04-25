@@ -3,22 +3,17 @@ local npcPed = nil
 local isPlayerLoaded = false
 
 function Cleanup()
-    print('[ap_starterpack] Cleaning up resources for restart/stop...')
     if npcPed and DoesEntityExist(npcPed) then
-        print('[ap_starterpack] Deleting existing NPC.')
         DeleteEntity(npcPed)
         npcPed = nil
     end
     exports['qb-target']:RemoveTargetModel(Config.NPC.model, { Config.Target.label, Config.Target.label_weekly })
-    print('[ap_starterpack] Cleanup complete.')
 end
 
 function StartLogic()
     if not isPlayerLoaded then
-        print('[ap_starterpack] StartLogic called, but player is not loaded yet. Waiting...')
         return
     end
-    print('[ap_starterpack] StartLogic called. Player is loaded. Initializing...')
     Cleanup()
     Initialize()
 end
@@ -27,10 +22,8 @@ AddEventHandler('onClientResourceStart', function(resourceName)
     if GetCurrentResourceName() ~= resourceName then
         return
     end
-    print('[ap_starterpack] Resource started.')
     QBCore = exports['qb-core']:GetCoreObject()
     if QBCore.Functions.GetPlayerData().citizenid then
-        print('[ap_starterpack] Player already in-game during resource start.')
         isPlayerLoaded = true
         StartLogic()
     end
@@ -44,22 +37,18 @@ AddEventHandler('onClientResourceStop', function(resourceName)
 end)
 
 RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
-    print('[ap_starterpack] QBCore:Client:OnPlayerLoaded event received.')
     isPlayerLoaded = true
     QBCore = exports['qb-core']:GetCoreObject()
     StartLogic()
 end)
 
 function Initialize()
-    print('[ap_starterpack] Initialize() function called.')
     SpawnNPC()
     AddTarget()
-    print('[ap_starterpack] Initialization COMPLETE.')
 end
 
       
 function SpawnNPC()
-    print('[ap_starterpack] SpawnNPC() function called.')
     local model = Config.NPC.model
     local coords = Config.NPC.coords
 
@@ -72,22 +61,12 @@ function SpawnNPC()
     while not HasModelLoaded(model) do
         Wait(5)
     end
-    print('[ap_starterpack] [DEBUG] Model ' .. model .. ' loaded.')
 
-    local foundGround, groundZ = GetGroundZFor_3dCoord(coords.x, coords.y, coords.z + 20.0, false)
-
-    local spawnZ
-    if foundGround then
-
-        spawnZ = groundZ
-        print('[ap_starterpack] [SUCCESS] Ground found. Using precise Z-coordinate: ' .. spawnZ)
-    else
-        spawnZ = coords.z
-        print('[ap_starterpack] [WARNING] Could not find ground. Using config Z-coordinate: ' .. spawnZ .. '. NPC may float.')
-    end
-    npcPed = CreatePed(4, model, coords.x, coords.y, spawnZ, coords.w, false, true)
+    -- Ground check removed as per request
+    npcPed = CreatePed(4, model, coords.x, coords.y, coords.z, coords.w, false, true)
+    
     if not DoesEntityExist(npcPed) then
-        print('^1[ap_starterpack] [FATAL ERROR] Failed to create ped entity even with a valid Z coordinate. Aborting.^7')
+        print('^1[ap_starterpack] [FATAL ERROR] Failed to create ped entity. Aborting.^7')
         return
     end
     FreezeEntityPosition(npcPed, true)
@@ -97,11 +76,9 @@ function SpawnNPC()
     if Config.NPC.animDict and Config.NPC.anim then
         TaskPlayAnim(npcPed, Config.NPC.animDict, Config.NPC.anim, 8.0, -8.0, -1, 1, 0, false, false, false)
     end
-
-    print('[ap_starterpack] NPC setup complete with Ped ID: ' .. npcPed)
+    
 end
 function AddTarget()
-    print('[ap_starterpack] AddTarget() function called.')
     exports['qb-target']:AddTargetModel(Config.NPC.model, {
         options = {
             {
@@ -128,7 +105,6 @@ function AddTarget()
         },
         distance = 2.5,
     })
-    print('[ap_starterpack] AddTargetModel function executed.')
 end
 
 function PlayClaimAnimation()
@@ -174,7 +150,7 @@ function ChooseVehicle()
             header = 'Confirm Vehicle Choice',
             content = 'You will receive the **' .. vehicleOptions[1].label .. '**. This choice is final. Are you sure?',
             centered = true,
-            cancel = true, -- Ini juga penting di sini
+            cancel = true,
             labels = { confirm = "Yes, I'm Sure", cancel = "Cancel Claim" }
         })
         if result == 'confirm' then
@@ -274,9 +250,9 @@ RegisterNetEvent('ap_starterpack:client:spawnVehicle', function(vehicleModel, pl
             }
             local handler = FuelHandlers[Config.FuelSystem.system]
             if handler and handler(vehicle) then
-                print(('[ap_starterpack] Fuel set to 100%% using %s system.'):format(Config.FuelSystem.system))
+                -- Fuel set successfully
             else
-                print(('[ap_starterpack] Fuel system "%s" not found or failed. Falling back to native.'):format(Config.FuelSystem.system))
+                -- Fallback to native fuel setter
                 SetVehicleFuelLevel(vehicle, 100.0)
             end
         end

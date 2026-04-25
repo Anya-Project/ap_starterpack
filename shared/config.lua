@@ -16,8 +16,8 @@ Config.Pesan = {
 
 -- NPC Settings
 Config.NPC = {
-    model = 's_m_y_swat_01',
-    coords = vector4(-1306.11, -646.17, 26.37, 216.2),
+    model = 'u_m_m_fibarchitect',
+    coords = vector4(-1031.337158, -2735.843994, 19.214407, 103.403084),
     anim = 'amb@world_human_cop_idles@a@a', 
     animDict = 'amb@world_human_cop_idles@a'
 }
@@ -44,13 +44,13 @@ Config.Vehicle = {
     enabled = true,
     
     options = {
-        { model = 'sultan', label = 'Karin Sultan' },
+        { model = 'eli', label = 'Eli Electric' },
         { model = 'elegy2', label = 'Annis Elegy RH8' },
-        { model = 'fusilade', label = 'Schyster Fusilade' }
+        { model = 'l35', label = 'Walton L35' }
     },
     spawnMethod = 'spawn', -- 'spawn' atau 'garage'
     garage = 'pillboxgarage',
-    spawnPoint = vector4(-988.84, -407.03, 37.83, 295.43),
+    spawnPoint = vector4(-1032.765137, -2729.650146, 20.125381, 238.856903),
 }
 
 Config.FuelSystem = {

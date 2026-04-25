@@ -1,9 +1,19 @@
 local QBCore = exports['qb-core']:GetCoreObject()
 
 local function GenerateCustomPlate()
-    local plate = ""; local chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; local nums = "0123456789"
-    for i = 1, 3 do plate = plate .. chars:sub(math.random(1, #chars), math.random(1, #chars)) end; plate = plate .. " "
-    for i = 1, 3 do plate = plate .. nums:sub(math.random(1, #nums), math.random(1, #nums)) end; return plate:upper()
+    local plate = ""
+    local chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    local nums = "0123456789"
+    for i = 1, 3 do 
+        local rand = math.random(1, #chars)
+        plate = plate .. chars:sub(rand, rand) 
+    end
+    plate = plate .. " "
+    for i = 1, 3 do 
+        local rand = math.random(1, #nums)
+        plate = plate .. nums:sub(rand, rand) 
+    end
+    return plate:upper()
 end
 
 local function GivePlayerItems(source, items)
@@ -157,3 +167,22 @@ RegisterNetEvent('ap_starterpack:server:claimWeekly', function()
         TriggerClientEvent('QBCore:Notify', src, Config.Pesan.inventaris_penuh, "error", 7000)
     end
 end)
+
+QBCore.Commands.Add('resetstarterpack', 'Reset Starter Pack & Weekly Claim (Admin Only)', {{name = 'id', help = 'Player ID (Optional)'}}, false, function(source, args)
+    local src = source
+    local target = tonumber(args[1]) or src
+    local Player = QBCore.Functions.GetPlayer(target)
+    
+    if Player then
+        Player.Functions.SetMetaData('has_claimed_starterpack', false)
+        Player.Functions.SetMetaData('next_weekly_claim', 0)
+        Player.Functions.Save()
+        
+        TriggerClientEvent('QBCore:Notify', src, 'Starter pack & weekly claim has been reset for ID: ' .. target, 'success')
+        if src ~= target then
+            TriggerClientEvent('QBCore:Notify', target, 'Your starter pack claim status has been reset by an admin.', 'success')
+        end
+    else
+        TriggerClientEvent('QBCore:Notify', src, 'Player not found!', 'error')
+    end
+end, 'admin')
